@@ -1,0 +1,24 @@
+﻿using Microsoft.AspNetCore.Diagnostics;
+using System.Diagnostics;
+
+namespace Assignment04.Exceptions
+{
+    public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
+    {
+        public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+        {
+            if(exception is not AppException)
+            {
+                var traceId = Activity.Current?.Id ?? httpContext.TraceIdentifier;
+                logger.LogError(exception, "Unhandled exception for {method} {path} under trace id of {traceId}",
+                    httpContext.Request.Method, httpContext.Request.Path, traceId);
+            }
+            var result = exception is AppException appException ?
+                 Results.Problem(statusCode: appException.StatusCode, detail: appException.Message, instance: httpContext.Request.Path) 
+                 : Results.Problem(statusCode: StatusCodes.Status500InternalServerError, detail: exception.Message, instance: httpContext.Request.Path);
+
+            await result.ExecuteAsync(httpContext);
+            return true;
+        }
+    }
+}

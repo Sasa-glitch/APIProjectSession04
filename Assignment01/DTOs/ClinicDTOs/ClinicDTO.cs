@@ -1,0 +1,12 @@
+﻿namespace Assignment04.DTOs.ClinicDTOs
+{
+    public class ClinicDTO
+    {
+        public int id { get; set; }
+        public string Name { get; set; } = default!;
+        public string Specialty { get; set; } = default!;
+        public string Location { get; set; } = default!;
+        public string Phone { get; set; } = default!;
+        public bool IsActive { get; set; }
+    }
+}
